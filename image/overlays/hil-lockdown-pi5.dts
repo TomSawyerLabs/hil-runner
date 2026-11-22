@@ -1,0 +1,19 @@
+// The Pi 5 version of hil-lockdown.dts: on the Pi 5 the header's GPIO 0/1 belong to RP1.
+/dts-v1/;
+/plugin/;
+
+/ {
+	compatible = "brcm,bcm2712";
+
+	fragment@0 {
+		target = <&rp1_gpio>;
+		__overlay__ {
+			hil_id_eeprom_hog {
+				gpio-hog;
+				gpios = <0 0>, <1 0>;
+				input;
+				line-name = "hil-locked";
+			};
+		};
+	};
+};

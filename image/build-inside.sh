@@ -147,11 +147,13 @@ umount "$ROOT/proc"
 
 # --- The boot filesystem ---------------------------------------------------------------------
 FW="$ROOT/boot/firmware"
-for f in start4.elf fixup4.dat kernel8.img initramfs8 bcm2711-rpi-4-b.dtb; do
+for f in start4.elf fixup4.dat kernel8.img initramfs8 bcm2711-rpi-4-b.dtb bcm2712-rpi-5-b.dtb overlays/disable-bt-pi5.dtbo; do
   [ -f "$FW/$f" ] || { echo "the boot partition has no $f:" >&2; ls "$FW" >&2; exit 1; }
 done
 mkdir -p "$FW/overlays"
-dtc -q -@ -I dts -O dtb -o "$FW/overlays/hil-lockdown.dtbo" /src/overlays/hil-lockdown.dts
+for o in hil-lockdown hil-lockdown-pi5; do
+  dtc -q -@ -I dts -O dtb -o "$FW/overlays/$o.dtbo" /src/overlays/$o.dts
+done
 cp /src/boot/config.txt "$FW/config.txt"
 # Only used when the BootBob image gives no command line of its own, which it must:
 # this one can't name the server.

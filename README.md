@@ -2,7 +2,7 @@
 
 Self-hosted GitHub Actions runners for hardware-in-the-loop tests, on diskless Raspberry
 Pis netbooted by [BootBob](https://github.com/cinderblock/BootBob). The first machine is
-the Pi 4 with the v1 AVR Test HAT ([TomSawyerLabs/mcu-hil](https://github.com/TomSawyerLabs/mcu-hil),
+a Pi 5 with the v1 AVR Test HAT ([TomSawyerLabs/mcu-hil](https://github.com/TomSawyerLabs/mcu-hil),
 branch `v1-archive`) that runs [dfu-programmer](https://github.com/dfu-programmer/dfu-programmer)'s
 tests against a real ATmega8u2.
 
@@ -26,8 +26,8 @@ Every job gets a freshly booted machine:
 | `image/versions.env` | Pinned inputs: runner version and hash, cpp-coveralls, admin keys |
 | `image/initramfs/` | The `boot=hilram` initramfs script: fetch, verify, mount |
 | `image/rootfs/` | Files laid over the root: services, HAT control, avrdude config, udev rules |
-| `image/boot/config.txt` | The Pi firmware config |
-| `image/overlays/hil-lockdown.dts` | The kernel holds GPIO 0/1 so jobs can't reach the HAT ID EEPROM |
+| `image/boot/config.txt` | The Pi firmware config, for a Pi 5 or Pi 4 (one image boots both) |
+| `image/overlays/hil-lockdown*.dts` | The kernel holds GPIO 0/1 so jobs can't reach the HAT ID EEPROM (Pi 4, Pi 5) |
 | `broker/` | The JIT config broker: Bun/TypeScript, published as `ghcr.io/tomsawyerlabs/hil-runner-broker` |
 
 ## Building
@@ -124,8 +124,11 @@ disposable, which leaves the things that keep state on the board:
 
 - **The Pi's boot EEPROM.**
   - `rpi-eeprom` isn't installed, and `runner` has no root.
-  - `/dev/gpiochip0` still reaches the GPIO lines the EEPROM's SPI bus uses. So
-    **the EEPROM's hardware write-protect must be asserted**, with
+  - On a **Pi 5**, `runner` gets only `gpiochip0`, RP1's header pins; the SoC's own
+    pins, the EEPROM's among them, are other chips that stay root-only. Hardware
+    write-protect is still worth having as a second layer.
+  - On a **Pi 4**, `/dev/gpiochip0` also reaches the GPIO lines the EEPROM's SPI bus
+    uses. So there **the EEPROM's hardware write-protect must be asserted**, with
     `eeprom_write_protect=1` in `config.txt`. That's the one layer root can't undo.
 - **The HAT ID EEPROM** (GPIO 0/1). The kernel holds those lines through the
   `hil-lockdown` overlay. Once it's programmed, jumper J5 write-protects it in hardware.
