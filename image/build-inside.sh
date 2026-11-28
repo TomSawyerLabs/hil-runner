@@ -147,7 +147,7 @@ umount "$ROOT/proc"
 
 # --- The boot filesystem ---------------------------------------------------------------------
 FW="$ROOT/boot/firmware"
-for f in start4.elf fixup4.dat kernel8.img initramfs8 bcm2711-rpi-4-b.dtb bcm2712-rpi-5-b.dtb overlays/disable-bt-pi5.dtbo; do
+for f in start4.elf fixup4.dat kernel8.img initramfs8 bcm2711-rpi-4-b.dtb bcm2712-rpi-5-b.dtb bcm2712d0-rpi-5-b.dtb overlays/disable-bt-pi5.dtbo; do
   [ -f "$FW/$f" ] || { echo "the boot partition has no $f:" >&2; ls "$FW" >&2; exit 1; }
 done
 mkdir -p "$FW/overlays"
