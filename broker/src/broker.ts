@@ -22,7 +22,7 @@ export class Broker {
 
   async handle(req: Request, remoteAddress: string | undefined): Promise<Response> {
     const url = new URL(req.url);
-    if (url.pathname === "/healthz") return text(200, "ok\n");
+    if (url.pathname === "/health") return text(200, "ok\n");
     if (url.pathname !== "/v1/jitconfig") return text(404, "not found\n");
     if (req.method !== "GET") return text(405, "GET only\n");
 

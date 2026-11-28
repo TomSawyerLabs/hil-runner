@@ -178,7 +178,7 @@ describe("broker", () => {
 
   test("serves nothing else", async () => {
     const { broker } = setup();
-    expect((await broker.handle(new Request("http://broker/healthz"), "1.2.3.4")).status).toBe(200);
+    expect((await broker.handle(new Request("http://broker/health"), "1.2.3.4")).status).toBe(200);
     expect((await broker.handle(new Request("http://broker/v1/other"), "10.9.0.20")).status).toBe(404);
     expect((await broker.handle(new Request("http://broker/v1/jitconfig", { method: "POST" }), "10.9.0.20")).status).toBe(405);
   });

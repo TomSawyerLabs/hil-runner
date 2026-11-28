@@ -58,7 +58,7 @@ doesn't use NBD, and an NBD export of a disk that isn't copy-on-write is writabl
 ## The broker
 
 A small HTTP service that hands each configured machine a one-job runner config. Its one
-endpoint is `GET /v1/jitconfig`, plus `/healthz`. It knows a machine only by the address the
+endpoint is `GET /v1/jitconfig`, plus `/health`. It knows a machine only by the address the
 request came from, so it must sit where machines reach it directly, with no proxy in between.
 It ignores `X-Forwarded-For` and similar headers on purpose.
 
