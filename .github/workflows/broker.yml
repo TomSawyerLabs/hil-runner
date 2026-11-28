@@ -56,3 +56,8 @@ jobs:
           tags: |
             ghcr.io/tomsawyerlabs/hil-runner-broker:latest
             ghcr.io/tomsawyerlabs/hil-runner-broker:${{ github.sha }}
+          # ops checks this label against the commit its pin names. Without it the
+          # image carries the Bun base image's revision instead.
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
