@@ -6,6 +6,8 @@ initramfs initramfs8 followkernel
 
 # SPI0 for avrdude's linuxspi (the AVR's ISP).
 dtparam=spi=on
+# No chip selects: SPI0's CE0 pin, GPIO 8, is the HAT's serial buffer enable.
+dtoverlay=spi0-0cs
 dtparam=audio=off
 
 [pi4]

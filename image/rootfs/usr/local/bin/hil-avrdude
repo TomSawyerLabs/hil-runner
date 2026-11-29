@@ -1,4 +1,6 @@
 #!/bin/sh
 # avrdude through the AVR Test HAT: linuxspi on /dev/spidev0.0, AVR reset on GPIO 13.
+# There's no chip select (see config.txt), and the Pi 5's SPI refuses to be told so.
 # Tests find it as $AVRDUDE; $TARGET is the part.
-exec avrdude -C +/etc/hil/avrdude-hil.conf -c avr-test-hat -p "${TARGET:-atmega8u2}" -B 500kHz "$@"
+exec avrdude -C +/etc/hil/avrdude-hil.conf -c avr-test-hat -P /dev/spidev0.0:/dev/gpiochip0 \
+	-x disable_no_cs -p "${TARGET:-atmega8u2}" -B 500kHz "$@"

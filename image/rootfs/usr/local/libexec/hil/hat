@@ -24,11 +24,12 @@ ACTIVITY=26     # LED
 set_lines() { gpioset -c "$CHIP" -t 0 "$@"; }
 
 # gpiochip0 must be the header's chip, or every number below means a different pin.
-case "$(gpiodetect | sed -n "s/^$CHIP \[\(.*\)\].*/\1/p")" in
+# Only that chip is asked about: the others are root's, and listing them all complains.
+case "$(gpiodetect "$CHIP" | sed -n "s/^$CHIP \[\(.*\)\].*/\1/p")" in
 pinctrl-rp1 | pinctrl-bcm2711) ;;
 *)
 	echo "hat: $CHIP isn't the header's GPIO chip:" >&2
-	gpiodetect >&2
+	gpiodetect "$CHIP" >&2
 	exit 1
 	;;
 esac
