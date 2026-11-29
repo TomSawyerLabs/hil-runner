@@ -9,6 +9,10 @@ dtparam=spi=on
 # No chip selects: SPI0's CE0 pin, GPIO 8, is the HAT's serial buffer enable.
 dtoverlay=spi0-0cs
 dtparam=audio=off
+# The AVR's clock: its fuses select an external clock (lfuse 0xC0), and the HAT feeds
+# it GPCLK0 from GPIO 4 while 'hat' sets GPIO 17. 16 MHz, as in 2023. On a Pi 5 the
+# firmware loads gpclk-pi5 for this; the clk_hog module keeps the clock running.
+dtoverlay=gpclk,freq=16000000
 
 [pi4]
 # The PL011 UART on GPIO 14/15 for the AVR's serial port; Bluetooth gets nothing.
