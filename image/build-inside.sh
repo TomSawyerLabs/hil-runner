@@ -84,13 +84,14 @@ curl -fsSL -o $W/runner.tgz \
 echo "$RUNNER_SHA256  $W/runner.tgz" | sha256sum -c --quiet
 mkdir -p "$ROOT/opt/actions-runner"
 tar -xzf $W/runner.tgz -C "$ROOT/opt/actions-runner"
-# The runner reads .env for the environment of every job.
+# The runner reads .env for the environment of every job. It only runs hooks whose
+# names end in .sh, .ps1 or .js.
 cat > "$ROOT/opt/actions-runner/.env" <<EOF
 LANG=C.UTF-8
 AVRDUDE=/usr/local/bin/hil-avrdude
 TARGET=atmega8u2
-ACTIONS_RUNNER_HOOK_JOB_STARTED=/usr/local/libexec/hil/job-started
-ACTIONS_RUNNER_HOOK_JOB_COMPLETED=/usr/local/libexec/hil/job-completed
+ACTIONS_RUNNER_HOOK_JOB_STARTED=/usr/local/libexec/hil/job-started.sh
+ACTIONS_RUNNER_HOOK_JOB_COMPLETED=/usr/local/libexec/hil/job-completed.sh
 EOF
 in_root chown -R runner:runner /opt/actions-runner
 
