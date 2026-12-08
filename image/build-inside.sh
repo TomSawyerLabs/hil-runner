@@ -95,10 +95,10 @@ ACTIONS_RUNNER_HOOK_JOB_COMPLETED=/usr/local/libexec/hil/job-completed.sh
 EOF
 in_root chown -R runner:runner /opt/actions-runner
 
-# --- cpp-coveralls ---------------------------------------------------------------------------
-in_root python3 -m venv /opt/cpp-coveralls
-in_root /opt/cpp-coveralls/bin/pip install --quiet --no-cache-dir "cpp-coveralls==$CPP_COVERALLS_VERSION"
-ln -s /opt/cpp-coveralls/bin/coveralls "$ROOT/usr/local/bin/coveralls"
+# --- gcovr -----------------------------------------------------------------------------------
+in_root python3 -m venv /opt/gcovr
+in_root /opt/gcovr/bin/pip install --quiet --no-cache-dir "gcovr==$GCOVR_VERSION"
+ln -s /opt/gcovr/bin/gcovr "$ROOT/usr/local/bin/gcovr"
 
 # --- Our files -------------------------------------------------------------------------------
 cp -R /src/rootfs/. "$ROOT/"

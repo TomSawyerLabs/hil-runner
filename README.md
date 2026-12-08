@@ -23,7 +23,7 @@ Every job gets a freshly booted machine:
 | --- | --- |
 | `image/build.sh` | Builds `hil-runner-<date>.img` in an arm64 Docker container |
 | `image/build-inside.sh` | The build: Debian trixie arm64 plus Raspberry Pi's kernel and firmware |
-| `image/versions.env` | Pinned inputs: runner version and hash, cpp-coveralls, admin keys |
+| `image/versions.env` | Pinned inputs: runner version and hash, gcovr, admin keys |
 | `image/initramfs/` | The `boot=hilram` initramfs script: fetch, verify, mount |
 | `image/rootfs/` | Files laid over the root: services, HAT control, avrdude config, udev rules |
 | `image/boot/config.txt` | The Pi firmware config, for a Pi 5 or Pi 4 (one image boots both) |
@@ -106,7 +106,7 @@ Run the tests with `cd broker && bun install && bun test && bun run typecheck`.
 | `hat off\|on\|reset` (`/usr/local/libexec/hil/hat`) | Drive the HAT: power, reset, HWB, ISP and serial buffers |
 | `$AVRDUDE` = `/usr/local/bin/hil-avrdude` | avrdude with the `avr-test-hat` programmer (linuxspi, reset on GPIO 13) |
 | `$TARGET` | `atmega8u2` |
-| `coveralls` | cpp-coveralls, in its own venv |
+| `gcovr` | gcov data to lcov or Cobertura, in its own venv |
 
 ### Users
 
