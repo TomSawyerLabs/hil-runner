@@ -30,9 +30,11 @@ mountroot() {
 	mkdir -p /hil/img /hil/lower /hil/rw
 	mount -t tmpfs -o mode=0700 hilimg /hil/img
 
+	# No watchdog runs until systemd starts it, so every wait here must end: a stalled read
+	# with no timeout leaves the Pi hung for good, and nothing on the network can reset it.
 	tries=0
 	log_begin_msg "hilram: fetching $url"
-	until wget -q -O /hil/img/rootfs.sqfs "$url"; do
+	until wget -q -T 30 -O /hil/img/rootfs.sqfs "$url"; do
 		tries=$((tries + 1))
 		[ "$tries" -lt 10 ] || panic "hilram: couldn't fetch $url"
 		sleep 3
