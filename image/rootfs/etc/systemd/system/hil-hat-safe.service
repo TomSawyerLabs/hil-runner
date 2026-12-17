@@ -5,6 +5,7 @@ Before=hil-runner.service
 [Service]
 Type=oneshot
 ExecStart=/usr/local/libexec/hil/hat off
+ExecStart=/usr/local/libexec/hil/hat activity off
 RemainAfterExit=yes
 
 [Install]

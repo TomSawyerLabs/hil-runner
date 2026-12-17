@@ -14,7 +14,8 @@ Every job gets a freshly booted machine:
 2. `hil-runner.service` asks the broker for a one-job runner config. The broker holds the
    GitHub credentials and knows the Pi by its address, so the image holds no secrets and
    can be public.
-3. The runner takes one job. Its start hook power-cycles the AVR into its DFU bootloader.
+3. The runner takes one job. Its start hook power-cycles the AVR into its DFU bootloader
+   and starts the HAT's Test Activity LED flashing, until the job ends.
 4. The job ends, and the Pi reboots. Nothing it did survives.
 
 ## Layout
@@ -104,6 +105,7 @@ Run the tests with `cd broker && bun install && bun test && bun run typecheck`.
 | Path | What |
 | --- | --- |
 | `hat off\|on\|reset` (`/usr/local/libexec/hil/hat`) | Drive the HAT: power, reset, HWB, ISP and serial buffers |
+| `hat activity blink\|off` | Flash the HAT's Test Activity LED (GPIO 26) in the background, or stop it. The job hooks flash it for the whole job |
 | `$AVRDUDE` = `/usr/local/bin/hil-avrdude` | avrdude with the `avr-test-hat` programmer (linuxspi, reset on GPIO 13) |
 | `$TARGET` | `atmega8u2` |
 | `gcovr` | gcov data to lcov or Cobertura, in its own venv |

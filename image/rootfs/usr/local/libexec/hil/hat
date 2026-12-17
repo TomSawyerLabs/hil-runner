@@ -4,6 +4,8 @@
 #   hat off     AVR unpowered, held in reset, ISP and serial buffers off
 #   hat on      AVR powered, ISP and serial on, reset into the DFU bootloader
 #   hat reset   pulse reset (bootloader still selected by HWB)
+#   hat activity blink|off
+#               flash the "Test Activity" LED in the background, or stop and turn it off
 #
 # The pin map is the 2023 setup's (TomSawyerLabs/mcu-hil, branch v1-archive,
 # sd-card-2023/opt/action-scripts/shared.sh), confirmed against the schematic.
@@ -18,11 +20,32 @@ VCC=27          # 1 powers the AVR
 UVCC=18         # 1 powers its USB
 SPI_DISABLE=5   # 0 enables the ISP buffer
 SERIAL_DISABLE=8
-ACTIVITY=26     # LED
+ACTIVITY=26     # "Test Activity" LED; only `hat activity` drives it
 CLOCK_ENABLE=17 # 1 feeds the AVR GPCLK0 (GPIO 4, see config.txt); it has no crystal clock
+
+# The blinker holds the ACTIVITY line until it's stopped. /run/hil is runner's (tmpfiles.d).
+BLINK_PID=/run/hil/activity.pid
+BLINK_MS=250 # on, then off, repeating
 
 # Set lines and release them; a released output keeps its value.
 set_lines() { gpioset -c "$CHIP" -t 0 "$@"; }
+
+# Stop the blinker, if one runs, and wait for it to release the line.
+stop_blink() {
+	[ -f "$BLINK_PID" ] || return 0
+	pid=$(cat "$BLINK_PID")
+	rm -f "$BLINK_PID"
+	kill "$pid" 2>/dev/null || return 0
+	i=0
+	while kill -0 "$pid" 2>/dev/null; do
+		i=$((i + 1))
+		if [ "$i" -ge 40 ]; then
+			echo "hat: the activity blinker (pid $pid) didn't exit" >&2
+			exit 1
+		fi
+		sleep 0.05
+	done
+}
 
 # gpiochip0 must be the header's chip, or every number below means a different pin.
 # Only that chip is asked about: the others are root's, and listing them all complains.
@@ -37,13 +60,13 @@ esac
 
 case "${1:-}" in
 off)
-	set_lines $RESET=0 $SPI_DISABLE=1 $SERIAL_DISABLE=1 $HWB=1 $HWB_PULL=1 $ACTIVITY=0
+	set_lines $RESET=0 $SPI_DISABLE=1 $SERIAL_DISABLE=1 $HWB=1 $HWB_PULL=1
 	set_lines $VCC=0 $UVCC=0
 	# No clock into an unpowered chip.
 	set_lines $CLOCK_ENABLE=0
 	;;
 on)
-	set_lines $ACTIVITY=1 $RESET=0 $RESET_PULL=1 $HWB=0 $HWB_PULL=0
+	set_lines $RESET=0 $RESET_PULL=1 $HWB=0 $HWB_PULL=0
 	set_lines $VCC=1 $UVCC=1
 	set_lines $CLOCK_ENABLE=1
 	set_lines $SPI_DISABLE=0 $SERIAL_DISABLE=0
@@ -55,8 +78,34 @@ reset)
 	sleep 0.1
 	set_lines $RESET=1
 	;;
+activity)
+	case "${2:-}" in
+	blink)
+		stop_blink
+		# Detached, so the caller (a runner hook) doesn't wait on it.
+		setsid gpioset -c "$CHIP" -C hil-activity -t "$BLINK_MS,$BLINK_MS" $ACTIVITY=1 \
+			</dev/null >/dev/null 2>&1 &
+		echo $! >"$BLINK_PID"
+		# gpioset fails at once if it can't take the line.
+		sleep 0.1
+		if ! kill -0 "$(cat "$BLINK_PID")" 2>/dev/null; then
+			rm -f "$BLINK_PID"
+			echo "hat: the activity blinker didn't start" >&2
+			exit 1
+		fi
+		;;
+	off)
+		stop_blink
+		set_lines $ACTIVITY=0
+		;;
+	*)
+		echo "usage: hat activity blink|off" >&2
+		exit 2
+		;;
+	esac
+	;;
 *)
-	echo "usage: hat off|on|reset" >&2
+	echo "usage: hat off|on|reset|activity blink|off" >&2
 	exit 2
 	;;
 esac
