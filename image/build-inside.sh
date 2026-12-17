@@ -37,6 +37,8 @@ PKGS="linux-image-rpi-v8,raspi-firmware,raspberrypi-archive-keyring,initramfs-to
 PKGS="$PKGS,systemd-sysv,systemd-resolved,systemd-timesyncd,udev,dbus,iproute2,ca-certificates,curl"
 PKGS="$PKGS,openssh-server,sudo,less,git,build-essential,autoconf,automake,libtool,pkg-config"
 PKGS="$PKGS,libusb-1.0-0-dev,usbutils,avrdude,gpiod,python3,python3-venv"
+# AVR firmware the tests build and flash (dfu-programmer's launch test blinks PC7).
+PKGS="$PKGS,gcc-avr,avr-libc"
 # What the Actions runner needs (its installdependencies.sh, for trixie).
 PKGS="$PKGS,libicu76,libkrb5-3,zlib1g,liblttng-ust1t64,libssl3t64"
 

@@ -109,6 +109,7 @@ Run the tests with `cd broker && bun install && bun test && bun run typecheck`.
 | `$AVRDUDE` = `/usr/local/bin/hil-avrdude` | avrdude with the `avr-test-hat` programmer (linuxspi, reset on GPIO 13) |
 | `$TARGET` | `atmega8u2` |
 | `gcovr` | gcov data to lcov or Cobertura, in its own venv |
+| `avr-gcc`, avr-libc | Builds AVR firmware for tests to flash |
 
 ### Users
 
