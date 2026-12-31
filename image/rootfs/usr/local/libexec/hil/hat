@@ -21,7 +21,9 @@ UVCC=18         # 1 powers its USB
 SPI_DISABLE=5   # 0 enables the ISP buffer
 SERIAL_DISABLE=8
 ACTIVITY=26     # "Test Activity" LED; only `hat activity` drives it
-CLOCK_ENABLE=17 # 1 feeds the AVR GPCLK0 (GPIO 4, see config.txt); it has no crystal clock
+# 1 drives the AVR's clock from the Pi's GPCLK0 (GPIO 4), over the HAT's 16 MHz crystal. Only
+# for recovering an AVR fused for an external clock: GPCLK0 is too uneven to run it (README).
+CLOCK_ENABLE=17
 
 # The blinker holds the ACTIVITY line until it's stopped. /run/hil is runner's (tmpfiles.d).
 BLINK_PID=/run/hil/activity.pid
@@ -62,13 +64,12 @@ case "${1:-}" in
 off)
 	set_lines $RESET=0 $SPI_DISABLE=1 $SERIAL_DISABLE=1 $HWB=1 $HWB_PULL=1
 	set_lines $VCC=0 $UVCC=0
-	# No clock into an unpowered chip.
+	# In case a job turned it on: no clock into an unpowered chip.
 	set_lines $CLOCK_ENABLE=0
 	;;
 on)
-	set_lines $RESET=0 $RESET_PULL=1 $HWB=0 $HWB_PULL=0
+	set_lines $RESET=0 $RESET_PULL=1 $HWB=0 $HWB_PULL=0 $CLOCK_ENABLE=0
 	set_lines $VCC=1 $UVCC=1
-	set_lines $CLOCK_ENABLE=1
 	set_lines $SPI_DISABLE=0 $SERIAL_DISABLE=0
 	sleep 0.1
 	set_lines $RESET=1

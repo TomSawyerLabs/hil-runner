@@ -120,6 +120,24 @@ Run the tests with `cd broker && bun install && bun test && bun run typecheck`.
 
 SSH host keys are made fresh at every boot, because the image is public.
 
+### The AVR's clock
+
+The AVR runs from the HAT's own 16 MHz crystal, which its fuses must select. Fuses live in
+the AVR, not the image, so a new HAT needs this once (`hfuse 0xD1`, `efuse 0xF0`):
+
+```sh
+hat on && $AVRDUDE -U lfuse:w:0xFF:m
+```
+
+Don't run it from the Pi's GPCLK0 (GPIO 4, through the HAT's clock buffer while GPIO 17 is 1).
+The Pi 5 makes 16 MHz by dividing its 50 MHz crystal by 3.125, so the cycles differ in length
+by far more than the 2% the ATmega8u2 allows. The AVR then hangs at random while it enumerates
+on USB: 25 of 37 power-cycle-and-reset rounds lost it, against 0 of 40 on the crystal.
+
+GPCLK0 is still good enough for ISP, so use it to recover an AVR fused for an external clock,
+which is silent otherwise: `hat on`, `gpioset -c gpiochip0 -t 0 17=1`, then the command above
+without its `hat on`.
+
 ## Protecting what survives a reboot
 
 A job runs whatever code was pushed, so treat it as hostile. RAM boot makes the OS itself
